@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>why&how</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --why: #6d5ce8;
+      --why-bg: #f0eeff;
+      --why-border: #c4baf8;
+      --how: #1a9e80;
+      --how-bg: #edfaf5;
+      --how-border: #92dcc8;
+      --idea-bg: #1a1917;
+      --idea-text: #ffffff;
+      --text: #1a1917;
+      --text2: #6b6760;
+      --border: #e0dcd5;
+      --canvas-bg: #f0ede8;
+      --sidebar-w: 260px;
+    }
+    html, body { height: 100%; overflow: hidden; font-family: 'Inter', -apple-system, sans-serif; -webkit-font-smoothing: antialiased; background: var(--canvas-bg); }
+
+    /* ── API KEY MODAL ── */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .overlay.hidden { display: none; }
+    .modal-card { background: #fff; border-radius: 14px; padding: 36px 40px; width: 440px; max-width: 92vw; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+    .modal-logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .modal-logo span { color: var(--why); }
+    .modal-card p { font-size: 14px; color: var(--text2); line-height: 1.65; margin-bottom: 22px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .07em; }
+    .field input { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 14px; color: var(--text); outline: none; transition: border-color .15s; margin-bottom: 12px; }
+    .field input:focus { border-color: #999; }
+    .field input::placeholder { color: #c0bdb8; }
+    .modal-note { background: #f5f3ef; border-radius: 8px; padding: 11px 13px; font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 18px; }
+    .modal-note a { color: var(--why); }
+    .modal-btn { width: 100%; padding: 12px; background: var(--idea-bg); color: #fff; border: none; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+    .modal-btn:hover { opacity: .85; }
+    .modal-error { font-size: 13px; color: #e8503a; margin-top: 8px; }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-w);
+      background: #1a1917; color: #eee;
+      display: flex; flex-direction: column;
+      z-index: 80;
+      border-right: 1px solid rgba(255,255,255,.06);
+    }
+    .sidebar-header {
+      padding: 16px 14px 10px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+    }
+    .sidebar-logo { font-size: 15px; font-weight: 700; letter-spacing: -0.5px; color: #fff; }
+    .sidebar-logo .amp { color: #888; }
+    .sidebar-new {
+      padding: 6px 11px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 6px; color: #fff; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background .15s;
+    }
+    .sidebar-new:hover { background: rgba(255,255,255,.18); }
+    .sidebar-section-label {
+      padding: 16px 16px 8px; font-size: 10px; font-weight: 700; letter-spacing: .12em;
+      color: rgba(255,255,255,.35); text-transform: uppercase;
+    }
+    #sessions-list {
+      flex: 1; overflow-y: auto; padding: 0 8px 12px;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.15) transparent;
+    }
+    #sessions-list::-webkit-scrollbar { width: 6px; }
+    #sessions-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
+    .session-item {
+      position: relative; padding: 10px 34px 10px 12px; border-radius: 8px;
+      margin-bottom: 2px; cursor: pointer; transition: background .15s;
+      border: 1px solid transparent;
+    }
+    .session-item:hover { background: rgba(255,255,255,.06); }
+    .session-item.active {
+      background: rgba(109,92,232,.18);
+      border-color: rgba(109,92,232,.5);
+    }
+    .session-title {
+      font-size: 13px; font-weight: 500; color: #fff; line-height: 1.4; margin-bottom: 3px;
+      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .session-meta { font-size: 11px; color: rgba(255,255,255,.42); display: flex; gap: 8px; }
+    .session-meta .dot { opacity: .4; }
+    .session-del {
+      position: absolute; top: 50%; right: 7px; transform: translateY(-50%);
+      width: 22px; height: 22px; background: rgba(0,0,0,.35); border: none;
+      border-radius: 5px; color: rgba(255,255,255,.7); font-size: 11px;
+      cursor: pointer; opacity: 0; transition: opacity .15s, background .15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .session-item:hover .session-del { opacity: 1; }
+    .session-del:hover { background: #d23030; color: #fff; }
+    .sessions-empty {
+      padding: 18px 16px; font-size: 12px; color: rgba(255,255,255,.4);
+      text-align: center; line-height: 1.6;
+    }
+    .sidebar-footer {
+      padding: 10px 14px 14px; border-top: 1px solid rgba(255,255,255,.05);
+      display: flex; gap: 8px;
+    }
+    .sidebar-footer-btn {
+      flex: 1; padding: 7px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px; color: rgba(255,255,255,.75); font-family: inherit; font-size: 11px; cursor: pointer;
+      transition: all .15s;
+    }
+    .sidebar-footer-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+    /* ── START SCREEN ── */
+    #start-screen {
+      position: fixed; top: 0; left: var(--sidebar-w); right: 0; bottom: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--canvas-bg); z-index: 50; transition: opacity .4s;
+    }
+    #start-screen.hidden { opacity: 0; pointer-events: none; }
+    .start-inner { width: 560px; max-width: 92%; text-align: center; padding: 0 30px; }
+    .start-logo { font-size: 28px; font-weight: 700; letter-spacing: -1px; margin-bottom: 8px; }
+    .start-logo .why-color { color: var(--why); }
+    .start-logo .how-color { color: var(--how); }
+    .start-sub { font-size: 15px; color: var(--text2); margin-bottom: 32px; line-height: 1.6; }
+    .start-legend { display: flex; justify-content: center; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
+    .start-legend-item { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .start-textarea-wrap { position: relative; }
+    #start-input {
+      width: 100%; min-height: 80px; padding: 18px 20px; border: 2px solid var(--border); border-radius: 14px;
+      font-family: inherit; font-size: 17px; line-height: 1.55; color: var(--text); resize: none; outline: none;
+      background: #fff; transition: border-color .2s; box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    }
+    #start-input:focus { border-color: #aaa; }
+    #start-input::placeholder { color: #c0bdb8; }
+    #start-btn {
+      margin-top: 12px; padding: 13px 28px; background: var(--idea-bg); color: #fff;
+      border: none; border-radius: 10px; font-family: inherit; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: opacity .15s;
+    }
+    #start-btn:hover { opacity: .85; }
+    #start-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    /* ── VIEWPORT + CANVAS ── */
+    #viewport {
+      position: fixed; top: 0; left: var(--sidebar-w); right: 0; bottom: 0;
+      overflow: hidden; cursor: grab;
+      background-color: var(--canvas-bg);
+      background-image: radial-gradient(circle, #ccc8c0 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    #viewport.grabbing { cursor: grabbing; }
+    #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+    #connections-svg { position: absolute; overflow: visible; pointer-events: none; left: 0; top: 0; width: 0; height: 0; }
+    #nodes-layer { position: absolute; left: 0; top: 0; }
+
+    /* ── NODES ── */
+    .node {
+      position: absolute; width: 210px; border-radius: 12px;
+      padding: 14px 16px; cursor: default; user-select: none;
+      transform: translate(-50%, -50%);
+      transition: box-shadow .15s, transform .15s;
+    }
+    .node:hover { transform: translate(-50%, -50%) scale(1.02); }
+
+    /* Idea node (root / answer) */
+    .node-idea {
+      background: var(--idea-bg); color: var(--idea-text);
+      box-shadow: 0 4px 20px rgba(0,0,0,.22);
+      width: 240px;
+    }
+    .node-idea .node-text { font-size: 14px; font-weight: 500; line-height: 1.6; color: #fff; }
+    .node-idea.root-node { width: 280px; }
+    .node-idea.root-node .node-text { font-size: 16px; font-weight: 600; }
+    .node-idea .node-loading { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+    .node-idea .node-loading.hidden { display: none; }
+    .loading-dots { display: flex; gap: 3px; }
+    .loading-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.5); animation: ldot 1.2s infinite ease-in-out; }
+    .loading-dot:nth-child(2) { animation-delay: .2s; }
+    .loading-dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes ldot { 0%,60%,100% { opacity:.3; transform:scale(.8); } 30% { opacity:1; transform:scale(1); } }
+
+    /* Why / How question nodes */
+    .node-question {
+      background: #fff; cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08), 0 0 0 1.5px var(--q-border);
+      transition: box-shadow .15s, transform .15s, opacity .2s;
+    }
+    .node-question:hover {
+      box-shadow: 0 4px 18px rgba(0,0,0,.13), 0 0 0 2px var(--q-color);
+      transform: translate(-50%, -50%) scale(1.03);
+    }
+    .node-why { --q-color: var(--why); --q-border: var(--why-border); background: var(--why-bg); }
+    .node-how { --q-color: var(--how); --q-border: var(--how-border); background: var(--how-bg); }
+
+    .node-type-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; margin-bottom: 6px; color: var(--q-color);
+    }
+    .node-text { font-size: 13px; line-height: 1.6; color: var(--text); word-break: break-word; }
+    .node-hint { font-size: 11px; color: var(--text2); margin-top: 7px; opacity: 0; transition: opacity .15s; }
+    .node-question:hover .node-hint { opacity: 1; }
+
+    /* Answered question: dimmed, not clickable */
+    .node-question.answered { cursor: default; opacity: 0.55; }
+    .node-question.answered:hover {
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 10px rgba(0,0,0,.08), 0 0 0 1.5px var(--q-border);
+    }
+    .node-question.answered .node-hint { display: none; }
+    .node-badge-answered {
+      display: inline-block; margin-top: 8px; font-size: 10px; font-weight: 600;
+      color: var(--q-color); background: #fff; padding: 2px 7px; border-radius: 4px;
+      border: 1px solid var(--q-border); letter-spacing: .04em;
+    }
+
+    /* Regenerating state */
+    .node-question.regenerating { pointer-events: none; }
+    .node-regen-note {
+      font-size: 11px; color: var(--q-color); margin-top: 8px;
+      display: flex; align-items: center; gap: 6px; font-weight: 500;
+    }
+    .node-regen-note::before {
+      content: ''; display: inline-block; width: 10px; height: 10px;
+      border: 2px solid var(--q-border); border-top-color: var(--q-color);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Action buttons (regenerate, delete) */
+    .node-actions {
+      position: absolute; top: 8px; right: 8px;
+      display: flex; gap: 4px;
+      opacity: 0; transition: opacity .15s;
+      z-index: 3;
+    }
+    .node:hover .node-actions { opacity: 1; }
+    .node-action {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: rgba(0,0,0,.05); border: none;
+      color: var(--text2); font-size: 13px; line-height: 1;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-family: inherit; transition: background .15s, color .15s, transform .1s;
+    }
+    .node-action:hover { background: rgba(0,0,0,.12); color: var(--text); }
+    .node-action:active { transform: scale(0.92); }
+    .node-del:hover { background: #ffe0e0; color: #d23030; }
+    .node-why .node-regen:hover { background: rgba(109,92,232,.2); color: var(--why); }
+    .node-how .node-regen:hover { background: rgba(26,158,128,.2); color: var(--how); }
+    .node-idea .node-action {
+      background: rgba(255,255,255,.12); color: rgba(255,255,255,.72);
+    }
+    .node-idea .node-action:hover { background: rgba(255,255,255,.25); color: #fff; }
+    .node-idea .node-del:hover { background: #d23030; color: #fff; }
+
+    /* Answer input inside node */
+    .node-input-wrap { margin-top: 10px; }
+    .node-input {
+      width: 100%; min-height: 60px; padding: 8px 10px; border: 1.5px solid var(--q-border);
+      border-radius: 8px; font-family: inherit; font-size: 13px; line-height: 1.5; color: var(--text);
+      resize: none; outline: none; background: #fff; transition: border-color .15s;
+    }
+    .node-input:focus { border-color: var(--q-color); }
+    .node-input::placeholder { color: #c0bdb8; }
+    .node-input-actions { display: flex; gap: 6px; margin-top: 7px; }
+    .node-submit { flex: 1; padding: 7px; background: var(--q-color); color: #fff; border: none; border-radius: 7px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .node-cancel { padding: 7px 10px; background: none; border: 1.5px solid var(--q-border); border-radius: 7px; font-family: inherit; font-size: 12px; color: var(--text2); cursor: pointer; }
+
+    /* ── TOOLBAR ── (centered within the viewport area, not full screen) */
+    #toolbar {
+      position: fixed; top: 18px; left: calc(var(--sidebar-w) + (100vw - var(--sidebar-w)) / 2);
+      transform: translateX(-50%);
+      background: rgba(26,25,23,0.92); backdrop-filter: blur(12px);
+      border-radius: 12px; padding: 8px 16px; display: flex; align-items: center; gap: 12px;
+      z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    }
+    .tb-btn { padding: 4px 10px; border: 1px solid rgba(255,255,255,.2); border-radius: 6px; background: none; color: rgba(255,255,255,.8); font-family: inherit; font-size: 12px; cursor: pointer; transition: all .15s; }
+    .tb-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .tb-icon { padding: 4px 8px; width: 28px; text-align: center; }
+    .toolbar-sep { width: 1px; height: 16px; background: rgba(255,255,255,.2); }
+    .toolbar-title {
+      font-size: 12px; color: rgba(255,255,255,.7); max-width: 240px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ── LEGEND ── */
+    #legend {
+      position: fixed; bottom: 20px; left: calc(var(--sidebar-w) + (100vw - var(--sidebar-w)) / 2);
+      transform: translateX(-50%);
+      display: flex; gap: 20px; background: rgba(255,255,255,.9); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 18px;
+      z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,.07);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text2); }
+    .legend-line { width: 20px; height: 2px; border-radius: 1px; }
+
+    /* ── NODE APPEAR ANIMATION ── */
+    @keyframes nodeAppear {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+      to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .node-appear { animation: nodeAppear .3s ease forwards; }
+
+    /* Small screens fallback */
+    @media (max-width: 720px) {
+      :root { --sidebar-w: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── API KEY MODAL ── -->
+<div id="key-modal" class="overlay hidden">
+  <div class="modal-card">
+    <div class="modal-logo">why<span>&</span>how</div>
+    <p>Enter your Groq API key to generate questions. Free, fast, saved only in your browser.</p>
+    <div class="field">
+      <label>Groq API Key</label>
+      <input id="key-input" type="password" placeholder="gsk_..." autocomplete="off"/>
+    </div>
+    <div class="modal-note">
+      No key? Get one free at <a href="https://console.groq.com" target="_blank">console.groq.com</a><br/>
+      Sign up → API Keys → Create key.
+    </div>
+    <button class="modal-btn" id="key-save">Start exploring →</button>
+    <div class="modal-error" id="key-err"></div>
+  </div>
+</div>
+
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">why<span class="amp">&</span>how</div>
+    <button class="sidebar-new" id="sidebar-new">+ New</button>
+  </div>
+  <div class="sidebar-section-label">Explorations</div>
+  <div id="sessions-list"></div>
+  <div class="sidebar-footer">
+    <button class="sidebar-footer-btn" id="sidebar-key-btn">API key</button>
+    <button class="sidebar-footer-btn" id="sidebar-fit-btn">Fit view</button>
+  </div>
+</aside>
+
+<!-- ── START SCREEN ── -->
+<div id="start-screen">
+  <div class="start-inner">
+    <div class="start-logo">
+      <span class="why-color">why</span><span style="color:#888">&</span><span class="how-color">how</span>
+    </div>
+    <p class="start-sub">Enter an idea or problem. AI generates <strong>Why</strong> questions above and <strong>How</strong> questions below. Answer a Why to go deeper upward, a How to go more concrete downward.</p>
+    <div class="start-legend">
+      <div class="start-legend-item"><div class="legend-dot" style="background:var(--why)"></div><span style="color:var(--why)">Why — purpose, motivation, root causes</span></div>
+      <div class="start-legend-item"><div class="legend-dot" style="background:var(--how)"></div><span style="color:var(--how)">How — method, execution, specifics</span></div>
+    </div>
+    <div class="start-textarea-wrap">
+      <textarea id="start-input" placeholder="e.g. Creating new passenger experiences in self-driving cars" rows="3"></textarea>
+    </div>
+    <button id="start-btn" disabled>Generate questions →</button>
+  </div>
+</div>
+
+<!-- ── CANVAS ── -->
+<div id="viewport">
+  <div id="world">
+    <svg id="connections-svg"></svg>
+    <div id="nodes-layer"></div>
+  </div>
+</div>
+
+<!-- ── TOOLBAR ── -->
+<div id="toolbar">
+  <span class="toolbar-title" id="toolbar-title"></span>
+  <div class="toolbar-sep"></div>
+  <button class="tb-btn tb-icon" id="zoom-in" title="Zoom in">+</button>
+  <button class="tb-btn tb-icon" id="zoom-out" title="Zoom out">−</button>
+  <button class="tb-btn" id="zoom-fit" title="Fit to screen">Fit</button>
+</div>
+
+<!-- ── LEGEND ── -->
+<div id="legend">
+  <div class="legend-item"><div class="legend-line" style="background:var(--why)"></div>Why — goes deeper (up)</div>
+  <div class="legend-item"><div class="legend-line" style="background:var(--how)"></div>How — goes concrete (down)</div>
+  <div class="legend-item" style="color:#aaa">Hover a node → ↻ regenerate / ✕ delete</div>
+</div>
+
+<script>
+// ── CONSTANTS ──
+const LAYER_H    = 220;
+const NODE_GAP   = 260;
+const NODE_W     = 210;
+const MIN_X_DIST = NODE_W + 40;
+const SAME_Y_TOL = LAYER_H * 0.5;
+const WHY_COLOR  = '#6d5ce8';
+const HOW_COLOR  = '#1a9e80';
+
+// Storage keys
+const SESSIONS_KEY = 'wh_sessions_v1';
+const LAST_SESSION_KEY = 'wh_last_session';
+
+// ── STATE ──
+const S = {
+  nodes: {},
+  rootId: null,
+  currentSessionId: null,
+  pan: { x: 0, y: 0 },
+  scale: 1,
+  editingId: null,
+  dragging: false,
+  lastMouse: { x: 0, y: 0 },
+  // Tracks IDs that should play the "appear" animation on the next render.
+  // Cleared at the end of each full render, so repeated full renders don't
+  // re-animate unchanged nodes (which causes flicker).
+  _newIds: new Set(),
+};
+
+// ── HELPERS ──
+function uid() { return Math.random().toString(36).slice(2, 8); }
+function getKey() { return localStorage.getItem('dv_key') || ''; }
+function setKey(k) { localStorage.setItem('dv_key', k); }
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ── SESSION PERSISTENCE ──
+function loadAllSessions() {
+  try { return JSON.parse(localStorage.getItem(SESSIONS_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveAllSessions(obj) {
+  try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(obj)); }
+  catch (e) { console.warn('Failed to save sessions:', e); }
+}
+function persistCurrent() {
+  if (!S.currentSessionId || !S.rootId) return;
+  const all = loadAllSessions();
+  const rootNode = S.nodes[S.rootId];
+  const existing = all[S.currentSessionId];
+  all[S.currentSessionId] = {
+    id: S.currentSessionId,
+    title: rootNode ? rootNode.text : (existing?.title || 'Untitled'),
+    nodes: S.nodes,
+    rootId: S.rootId,
+    pan: S.pan,
+    scale: S.scale,
+    createdAt: existing?.createdAt || Date.now(),
+    updatedAt: Date.now(),
+  };
+  saveAllSessions(all);
+  localStorage.setItem(LAST_SESSION_KEY, S.currentSessionId);
+  renderSidebar();
+  updateToolbarTitle();
+}
+
+function switchSession(sessionId) {
+  const all = loadAllSessions();
+  const s = all[sessionId];
+  if (!s) return;
+  S.currentSessionId = sessionId;
+  S.nodes = s.nodes || {};
+  S.rootId = s.rootId;
+  S.pan = s.pan || { x: 0, y: 0 };
+  S.scale = s.scale || 1;
+  S.editingId = null;
+  localStorage.setItem(LAST_SESSION_KEY, sessionId);
+  applyTransform();
+  render();
+  renderSidebar();
+  updateToolbarTitle();
+  // Hide start screen if showing
+  startScreen.classList.add('hidden');
+  startScreen.style.display = 'none';
+}
+
+function deleteSession(id) {
+  const all = loadAllSessions();
+  delete all[id];
+  saveAllSessions(all);
+  if (S.currentSessionId === id) {
+    S.nodes = {}; S.rootId = null; S.currentSessionId = null; S.editingId = null;
+    localStorage.removeItem(LAST_SESSION_KEY);
+    render();
+    showStartScreen();
+  }
+  renderSidebar();
+  updateToolbarTitle();
+}
+
+function showStartScreen() {
+  startScreen.style.display = 'flex';
+  startScreen.classList.remove('hidden');
+  startInput.value = '';
+  startBtn.disabled = true;
+  setTimeout(() => startInput.focus(), 100);
+}
+
+// ── SIDEBAR RENDERING ──
+function formatTime(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return 'just now';
+  if (diff < 3600000) return `${Math.floor(diff/60000)}m ago`;
+  if (diff < 86400000) return `${Math.floor(diff/3600000)}h ago`;
+  if (diff < 604800000) return `${Math.floor(diff/86400000)}d ago`;
+  return new Date(ts).toLocaleDateString();
+}
+
+function renderSidebar() {
+  const list = document.getElementById('sessions-list');
+  const all = loadAllSessions();
+  const sessions = Object.values(all).sort((a, b) => b.updatedAt - a.updatedAt);
+
+  if (sessions.length === 0) {
+    list.innerHTML = `<div class="sessions-empty">No explorations yet.<br/>Start one →</div>`;
+    return;
+  }
+
+  list.innerHTML = sessions.map(s => {
+    const isActive = s.id === S.currentSessionId;
+    const nodeCount = Object.keys(s.nodes || {}).length;
+    return `<div class="session-item${isActive ? ' active' : ''}" data-id="${s.id}">
+      <div class="session-title">${escHtml(s.title || 'Untitled')}</div>
+      <div class="session-meta">
+        <span>${formatTime(s.updatedAt)}</span>
+        <span class="dot">·</span>
+        <span>${nodeCount} node${nodeCount !== 1 ? 's' : ''}</span>
+      </div>
+      <button class="session-del" data-id="${s.id}" title="Delete">✕</button>
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('.session-item').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target.closest('.session-del')) return;
+      if (el.dataset.id === S.currentSessionId) return;
+      switchSession(el.dataset.id);
+    });
+  });
+  list.querySelectorAll('.session-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (confirm('Delete this exploration?')) {
+        deleteSession(btn.dataset.id);
+      }
+    });
+  });
+}
+
+function updateToolbarTitle() {
+  const el = document.getElementById('toolbar-title');
+  if (!S.rootId) { el.textContent = ''; el.style.display = 'none'; return; }
+  const root = S.nodes[S.rootId];
+  el.textContent = root ? root.text : '';
+  el.style.display = root ? '' : 'none';
+}
+
+// ── PAN/ZOOM ──
+const viewport = document.getElementById('viewport');
+const world    = document.getElementById('world');
+
+function applyTransform() {
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  const cx = vw / 2;
+  const cy = vh / 2;
+  world.style.transform = `translate(${cx + S.pan.x}px, ${cy + S.pan.y}px) scale(${S.scale})`;
+}
+
+// Trackpad pinch / wheel zoom — smoothed so each event nudges scale gently.
+// deltaY is clamped so an accidental fast swipe can't jump the zoom level.
+let _wheelPersistTimer = null;
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  // Normalize: trackpad deltaMode=0 (pixels); mouse wheel often deltaMode=1 (lines).
+  let dy = e.deltaY;
+  if (e.deltaMode === 1) dy *= 16;      // line → px approx
+  else if (e.deltaMode === 2) dy *= 400; // page → px approx
+  // Clamp per-event delta so a single flick can't jump too far
+  dy = Math.max(-80, Math.min(80, dy));
+  // Exponential factor — deltaY=10 → ~5% zoom, deltaY=80 → ~33% zoom.
+  // Typical trackpad pinch (sum ~150–250) lands around 53–71% total zoom.
+  const factor = Math.pow(0.995, dy);
+  const newScale = Math.max(0.15, Math.min(4, S.scale * factor));
+  const effectiveFactor = newScale / S.scale; // actual applied ratio after clamping
+  const rect = viewport.getBoundingClientRect();
+  const ox = (e.clientX - rect.left) - viewport.clientWidth  / 2 - S.pan.x;
+  const oy = (e.clientY - rect.top)  - viewport.clientHeight / 2 - S.pan.y;
+  S.pan.x -= ox * (effectiveFactor - 1);
+  S.pan.y -= oy * (effectiveFactor - 1);
+  S.scale = newScale;
+  applyTransform();
+  // Debounce persistence so we don't hammer localStorage during a pinch gesture
+  clearTimeout(_wheelPersistTimer);
+  _wheelPersistTimer = setTimeout(persistCurrent, 250);
+}, { passive: false });
+
+viewport.addEventListener('mousedown', e => {
+  if (e.target.closest('.node')) return;
+  S.dragging = true;
+  S.lastMouse = { x: e.clientX, y: e.clientY };
+  viewport.classList.add('grabbing');
+});
+window.addEventListener('mousemove', e => {
+  if (!S.dragging) return;
+  S.pan.x += e.clientX - S.lastMouse.x;
+  S.pan.y += e.clientY - S.lastMouse.y;
+  S.lastMouse = { x: e.clientX, y: e.clientY };
+  applyTransform();
+});
+window.addEventListener('mouseup', () => {
+  if (S.dragging) {
+    S.dragging = false;
+    viewport.classList.remove('grabbing');
+    persistCurrent(); // save new pan position
+  }
+});
+window.addEventListener('resize', applyTransform);
+
+document.getElementById('zoom-in').addEventListener('click', () => { S.scale = Math.min(4, S.scale * 1.25); applyTransform(); persistCurrent(); });
+document.getElementById('zoom-out').addEventListener('click', () => { S.scale = Math.max(0.15, S.scale * 0.8); applyTransform(); persistCurrent(); });
+document.getElementById('zoom-fit').addEventListener('click', fitToScreen);
+document.getElementById('sidebar-fit-btn').addEventListener('click', fitToScreen);
+
+function fitToScreen() {
+  if (!S.rootId) return;
+  S.pan = { x: 0, y: 0 };
+  S.scale = 1;
+  applyTransform();
+  persistCurrent();
+}
+
+// ── COLLISION-AWARE LAYOUT ──
+function xsAtY(y, excludeIds = new Set()) {
+  return Object.values(S.nodes)
+    .filter(n => !excludeIds.has(n.id) && Math.abs(n.y - y) < SAME_Y_TOL)
+    .map(n => n.x);
+}
+function findFreeGroupX(y, tentativeCenterX, count, excludeIds = new Set()) {
+  if (count <= 0) return tentativeCenterX;
+  const existing = xsAtY(y, excludeIds);
+  const positions = (cx) => Array.from({ length: count }, (_, i) => cx + (i - (count - 1) / 2) * NODE_GAP);
+  const clash = (cx) => positions(cx).some(x => existing.some(ex => Math.abs(ex - x) < MIN_X_DIST));
+  if (!clash(tentativeCenterX)) return tentativeCenterX;
+  for (let s = 1; s <= 200; s++) {
+    const off = s * (NODE_GAP / 2);
+    if (!clash(tentativeCenterX + off)) return tentativeCenterX + off;
+    if (!clash(tentativeCenterX - off)) return tentativeCenterX - off;
+  }
+  return tentativeCenterX;
+}
+function findFreeAnswerX(answerY, childrenY, tentativeX, childCount, excludeIds = new Set()) {
+  const answerXs = xsAtY(answerY, excludeIds);
+  const childXs  = xsAtY(childrenY, excludeIds);
+  const childPositions = (cx) => Array.from({ length: childCount }, (_, i) => cx + (i - (childCount - 1) / 2) * NODE_GAP);
+  const clashAnswer   = (cx) => answerXs.some(ex => Math.abs(ex - cx) < MIN_X_DIST);
+  const clashChildren = (cx) => childPositions(cx).some(x => childXs.some(ex => Math.abs(ex - x) < MIN_X_DIST));
+  const bad = (cx) => clashAnswer(cx) || clashChildren(cx);
+  if (!bad(tentativeX)) return tentativeX;
+  for (let s = 1; s <= 200; s++) {
+    const off = s * (NODE_GAP / 2);
+    if (!bad(tentativeX + off)) return tentativeX + off;
+    if (!bad(tentativeX - off)) return tentativeX - off;
+  }
+  return tentativeX;
+}
+
+function placeQuestionsAround(parent, { why = [], how = [] }) {
+  const created = [];
+  if (why.length) {
+    const y = parent.y - LAYER_H;
+    const cx = findFreeGroupX(y, parent.x, why.length);
+    why.forEach((text, i) => {
+      const x = cx + (i - (why.length - 1) / 2) * NODE_GAP;
+      created.push({ id: uid(), text, kind: 'question', qtype: 'why', parentId: parent.id, children: [], answered: false, x, y });
+    });
+  }
+  if (how.length) {
+    const y = parent.y + LAYER_H;
+    const cx = findFreeGroupX(y, parent.x, how.length);
+    how.forEach((text, i) => {
+      const x = cx + (i - (how.length - 1) / 2) * NODE_GAP;
+      created.push({ id: uid(), text, kind: 'question', qtype: 'how', parentId: parent.id, children: [], answered: false, x, y });
+    });
+  }
+  return created;
+}
+
+// ── API CALL ──
+async function generateQuestions(nodeText, context, direction = 'both', count = 3, avoid = []) {
+  const contextStr = context.length
+    ? `Context (path to this idea): ${context.join(' → ')}\n\n`
+    : '';
+  const avoidStr = avoid.length
+    ? `\n\nDo not repeat or closely paraphrase these existing questions: ${avoid.map(a => `"${a}"`).join(', ')}.`
+    : '';
+
+  let instruction, jsonFormat;
+  if (direction === 'both') {
+    instruction = `Generate exactly ${count} "Why" questions and ${count} "How" questions that help explore this idea more deeply.
+
+WHY questions: dig into motivation, purpose, root causes, or foundational assumptions. Start each with "Why".
+HOW questions: explore method, execution, implementation, or measurement. Start each with "How".`;
+    jsonFormat = `{"why": ["Why question 1?", "Why question 2?", "Why question 3?"], "how": ["How question 1?", "How question 2?", "How question 3?"]}`;
+  } else if (direction === 'why') {
+    instruction = `Generate exactly ${count} "Why" question${count > 1 ? 's' : ''} that dig deeper into motivation, purpose, assumptions, or root causes. Each should open up a new layer of reasoning. Start each with "Why".`;
+    jsonFormat = `{"why": [${Array.from({length: count}, (_, i) => `"Why question ${i+1}?"`).join(', ')}]}`;
+  } else {
+    instruction = `Generate exactly ${count} "How" question${count > 1 ? 's' : ''} that explore method, execution, implementation, or measurement specifics. Start each with "How".`;
+    jsonFormat = `{"how": [${Array.from({length: count}, (_, i) => `"How question ${i+1}?"`).join(', ')}]}`;
+  }
+
+  const prompt = `${contextStr}Idea or answer to explore: "${nodeText}"
+
+${instruction}
+
+Keep questions specific to the text, not generic. Be genuinely curious and thought-provoking.${avoidStr}
+
+Respond ONLY with this JSON (no other text):
+${jsonFormat}`;
+
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getKey()}` },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      messages: [
+        { role: 'system', content: 'You generate structured Why and How questions to help explore ideas. Always respond with valid JSON only.' },
+        { role: 'user', content: prompt }
+      ],
+      max_tokens: 500,
+      temperature: 0.9,
+    })
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${res.status}`);
+  }
+
+  const data = await res.json();
+  const raw = data.choices[0].message.content.trim();
+  const match = raw.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('Invalid response from AI');
+  const parsed = JSON.parse(match[0]);
+  return {
+    why: (parsed.why || []).slice(0, count),
+    how: (parsed.how || []).slice(0, count),
+  };
+}
+
+// ── BUILD CONTEXT PATH ──
+function getContextPath(nodeId) {
+  const path = [];
+  let id = nodeId;
+  while (id) {
+    const node = S.nodes[id];
+    if (!node) break;
+    if (node.kind === 'idea') path.unshift(node.text);
+    id = node.parentId;
+  }
+  return path;
+}
+
+// ── RENDER ──
+function render() {
+  renderNodes();
+  renderConnections();
+}
+
+function bindNodeEvents(el) {
+  el.querySelectorAll('.node-del').forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); deleteNode(btn.dataset.id); });
+  });
+  el.querySelectorAll('.node-regen').forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); regenerateQuestion(btn.dataset.id); });
+  });
+  if (el.classList.contains('node-question')) {
+    el.addEventListener('click', e => {
+      if (e.target.closest('.node-actions') || e.target.closest('.node-input-wrap')) return;
+      const node = S.nodes[el.dataset.id];
+      if (!node || node.answered || node.regenerating) return;
+      if (S.editingId === el.dataset.id) return;
+      startEditing(el.dataset.id);
+    });
+  }
+  el.querySelectorAll('.node-submit').forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); submitAnswer(btn.dataset.id); });
+  });
+  el.querySelectorAll('.node-cancel').forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); cancelEditing(btn.dataset.id); });
+  });
+  el.querySelectorAll('.node-input').forEach(ta => {
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitAnswer(ta.dataset.id); }
+      if (e.key === 'Escape') cancelEditing(ta.dataset.id);
+    });
+    ta.addEventListener('click', e => e.stopPropagation());
+    if (ta.dataset.id === S.editingId) setTimeout(() => ta.focus(), 50);
+  });
+}
+
+function renderNodes() {
+  const layer = document.getElementById('nodes-layer');
+  layer.innerHTML = Object.values(S.nodes).map(node => renderNode(node)).join('');
+  layer.querySelectorAll('.node').forEach(el => bindNodeEvents(el));
+  // Clear "newly created" tracker so subsequent renders don't replay the appear animation
+  if (S._newIds) S._newIds.clear();
+}
+
+// Targeted DOM update for a single node — replaces just its element,
+// so unrelated nodes don't flicker during things like regenerate.
+function updateNodeEl(id) {
+  const layer = document.getElementById('nodes-layer');
+  const existing = layer.querySelector(`.node[data-id="${id}"]`);
+  const node = S.nodes[id];
+  if (!node) { existing?.remove(); renderConnections(); return; }
+
+  const temp = document.createElement('div');
+  temp.innerHTML = renderNode(node);
+  const newEl = temp.firstElementChild;
+  // Single-node updates shouldn't replay the appear animation
+  newEl.classList.remove('node-appear');
+
+  if (existing) existing.replaceWith(newEl);
+  else layer.appendChild(newEl);
+  bindNodeEvents(newEl);
+}
+
+function renderNode(node) {
+  const style = `left:${node.x}px; top:${node.y}px;`;
+  const appearCls = S._newIds && S._newIds.has(node.id) ? ' node-appear' : '';
+  if (node.kind === 'idea') {
+    const isRoot = node.id === S.rootId;
+    const loadingClass = node.loading ? '' : 'hidden';
+    const actions = !isRoot ? `
+      <div class="node-actions">
+        <button class="node-action node-del" data-id="${node.id}" title="Delete this answer and everything below">✕</button>
+      </div>` : '';
+    return `<div class="node node-idea${isRoot ? ' root-node' : ''}${appearCls}" style="${style}" data-id="${node.id}">
+      ${actions}
+      <div class="node-text">${escHtml(node.text)}</div>
+      <div class="node-loading ${loadingClass}">
+        <div class="loading-dots"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>
+        Generating questions…
+      </div>
+    </div>`;
+  }
+
+  const isWhy = node.qtype === 'why';
+  const typeClass = isWhy ? 'node-why' : 'node-how';
+  const label = isWhy ? '↑ WHY' : '↓ HOW';
+  const isEditing = S.editingId === node.id;
+  const answeredClass = node.answered ? ' answered' : '';
+  const regenClass = node.regenerating ? ' regenerating' : '';
+
+  const canRegen = !node.answered && !node.regenerating && !isEditing;
+  const actions = `
+    <div class="node-actions">
+      ${canRegen ? `<button class="node-action node-regen" data-id="${node.id}" title="Regenerate question">↻</button>` : ''}
+      <button class="node-action node-del" data-id="${node.id}" title="Delete this question${(node.children || []).length ? ' and everything beyond it' : ''}">✕</button>
+    </div>`;
+
+  const hint = !isEditing && !node.answered && !node.regenerating ? `<div class="node-hint">Click to answer →</div>` : '';
+  const badge = node.answered ? `<div class="node-badge-answered">✓ answered</div>` : '';
+  const regenNote = node.regenerating ? `<div class="node-regen-note">Regenerating…</div>` : '';
+
+  return `<div class="node node-question ${typeClass}${answeredClass}${regenClass}${appearCls}" style="${style}" data-id="${node.id}">
+    <div class="node-type-label">${label}</div>
+    ${actions}
+    <div class="node-text">${escHtml(node.text)}</div>
+    ${badge}
+    ${regenNote}
+    ${hint}
+    ${isEditing ? `<div class="node-input-wrap">
+      <textarea class="node-input" placeholder="Your answer…" data-id="${node.id}" rows="3"></textarea>
+      <div class="node-input-actions">
+        <button class="node-submit" data-id="${node.id}">Answer →</button>
+        <button class="node-cancel" data-id="${node.id}">✕</button>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderConnections() {
+  const svg = document.getElementById('connections-svg');
+  let paths = '';
+  Object.values(S.nodes).forEach(node => {
+    if (!node.parentId) return;
+    const parent = S.nodes[node.parentId];
+    if (!parent) return;
+    const color = node.qtype === 'why' ? WHY_COLOR : HOW_COLOR;
+    const x1 = parent.x, y1 = parent.y;
+    const x2 = node.x,   y2 = node.y;
+    const cy = (y1 + y2) / 2;
+    const isDashed = node.kind === 'question';
+    paths += `<path
+      d="M ${x1} ${y1} C ${x1} ${cy}, ${x2} ${cy}, ${x2} ${y2}"
+      fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity="${isDashed ? 0.45 : 0.65}"
+      stroke-dasharray="${isDashed ? '6 4' : 'none'}"
+    />`;
+  });
+  svg.innerHTML = paths;
+}
+
+// ── INTERACTIONS ──
+function startEditing(id) {
+  if (S.editingId) cancelEditing(S.editingId);
+  S.editingId = id;
+  render();
+}
+function cancelEditing(id) {
+  if (S.editingId === id) S.editingId = null;
+  render();
+}
+
+async function submitAnswer(qid) {
+  const ta = document.querySelector(`.node-input[data-id="${qid}"]`);
+  const text = ta?.value?.trim();
+  if (!text) return;
+
+  const qNode = S.nodes[qid];
+  if (!qNode || qNode.answered) return;
+  S.editingId = null;
+
+  const direction = qNode.qtype;
+  const dy = direction === 'why' ? -LAYER_H : LAYER_H;
+  const answerY  = qNode.y + dy;
+  const childY   = answerY + dy;
+
+  const answerX = findFreeAnswerX(answerY, childY, qNode.x, 3);
+
+  const answerId = uid();
+  const answer = {
+    id: answerId, text, kind: 'idea', qtype: direction,
+    parentId: qid, children: [], answered: false, loading: true,
+    x: answerX, y: answerY,
+  };
+
+  qNode.answered = true;
+  qNode.children.push(answerId);
+  S.nodes[answerId] = answer;
+  S._newIds.add(answerId);
+  render();
+  persistCurrent();
+
+  const context = getContextPath(answerId);
+  try {
+    const qs = await generateQuestions(text, context, direction, 3);
+    answer.loading = false;
+    const pool = direction === 'why' ? qs.why : qs.how;
+    const childCenterX = findFreeGroupX(childY, answerX, pool.length, new Set([answerId]));
+    pool.forEach((t, i) => {
+      const cid = uid();
+      const x = childCenterX + (i - (pool.length - 1) / 2) * NODE_GAP;
+      S.nodes[cid] = {
+        id: cid, text: t, kind: 'question', qtype: direction,
+        parentId: answerId, children: [], answered: false,
+        x, y: childY,
+      };
+      S._newIds.add(cid);
+      answer.children.push(cid);
+    });
+  } catch (e) {
+    answer.loading = false;
+    console.error(e);
+    alert('Could not generate more questions: ' + e.message);
+  }
+  render();
+  persistCurrent();
+}
+
+async function regenerateQuestion(qid) {
+  const q = S.nodes[qid];
+  if (!q || q.kind !== 'question' || q.answered || q.regenerating) return;
+  const parent = S.nodes[q.parentId];
+  if (!parent) return;
+
+  q.regenerating = true;
+  // Targeted DOM update: only this node re-renders (no full-canvas flicker).
+  updateNodeEl(qid);
+
+  const siblingTexts = (parent.children || [])
+    .map(cid => S.nodes[cid])
+    .filter(n => n && n.kind === 'question' && n.qtype === q.qtype)
+    .map(n => n.text);
+
+  const context = getContextPath(parent.id);
+
+  try {
+    const qs = await generateQuestions(parent.text, context, q.qtype, 3, siblingTexts);
+    const pool = (q.qtype === 'why' ? qs.why : qs.how) || [];
+    const fresh = pool.find(t => t && !siblingTexts.includes(t)) || pool[0];
+    if (fresh) q.text = fresh;
+  } catch (e) {
+    console.error(e);
+    alert('Could not regenerate: ' + e.message);
+  }
+  q.regenerating = false;
+  updateNodeEl(qid);
+  persistCurrent();
+}
+
+function deleteNode(id) {
+  const node = S.nodes[id];
+  if (!node) return;
+  if (id === S.rootId) return;
+
+  const toDelete = new Set();
+  (function collect(nid) {
+    toDelete.add(nid);
+    const n = S.nodes[nid];
+    if (n) (n.children || []).forEach(collect);
+  })(id);
+
+  if (node.parentId) {
+    const p = S.nodes[node.parentId];
+    if (p) {
+      p.children = (p.children || []).filter(c => c !== id);
+      if (node.kind === 'idea' && p.kind === 'question' && p.answered) {
+        p.answered = false;
+      }
+    }
+  }
+
+  toDelete.forEach(nid => { delete S.nodes[nid]; });
+  if (S.editingId && toDelete.has(S.editingId)) S.editingId = null;
+  render();
+  persistCurrent();
+}
+
+// ── CREATE NEW SESSION ──
+async function createRoot(text) {
+  const sessionId = uid() + uid();
+  S.currentSessionId = sessionId;
+
+  const id = uid();
+  const node = {
+    id, text, kind: 'idea', qtype: null, parentId: null,
+    children: [], answered: false, loading: true,
+    x: 0, y: 0,
+  };
+  S.nodes = {};
+  S.rootId = id;
+  S.nodes[id] = node;
+  S._newIds.add(id);
+  S.pan = { x: 0, y: 0 };
+  S.scale = 1;
+  S.editingId = null;
+  applyTransform();
+  render();
+  persistCurrent();
+
+  try {
+    const { why, how } = await generateQuestions(text, [], 'both', 3);
+    node.loading = false;
+    const children = placeQuestionsAround(node, { why, how });
+    children.forEach(c => {
+      S.nodes[c.id] = c;
+      S._newIds.add(c.id);
+      node.children.push(c.id);
+    });
+  } catch (e) {
+    node.loading = false;
+    console.error('API error:', e);
+    alert('Could not generate questions: ' + e.message);
+  }
+  render();
+  persistCurrent();
+}
+
+// ── START SCREEN ──
+const startScreen = document.getElementById('start-screen');
+const startInput  = document.getElementById('start-input');
+const startBtn    = document.getElementById('start-btn');
+
+startInput.addEventListener('input', () => {
+  startBtn.disabled = !startInput.value.trim();
+});
+startInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && startInput.value.trim()) {
+    e.preventDefault();
+    beginExploration();
+  }
+});
+startBtn.addEventListener('click', beginExploration);
+
+async function beginExploration() {
+  const text = startInput.value.trim();
+  if (!text) return;
+  startScreen.classList.add('hidden');
+  setTimeout(() => { startScreen.style.display = 'none'; }, 400);
+  await createRoot(text);
+}
+
+// ── NEW BUTTON (in sidebar) ──
+function startNew() {
+  // Current session is already auto-saved via persistCurrent(),
+  // so just clear working state and show start screen.
+  S.nodes = {}; S.rootId = null; S.currentSessionId = null; S.editingId = null;
+  localStorage.removeItem(LAST_SESSION_KEY);
+  render();
+  renderSidebar();
+  updateToolbarTitle();
+  showStartScreen();
+}
+document.getElementById('sidebar-new').addEventListener('click', startNew);
+
+// ── API KEY MODAL ──
+function openKeyModal() {
+  document.getElementById('key-input').value = getKey();
+  document.getElementById('key-err').textContent = '';
+  document.getElementById('key-modal').classList.remove('hidden');
+}
+function closeKeyModal() { document.getElementById('key-modal').classList.add('hidden'); }
+
+document.getElementById('sidebar-key-btn').addEventListener('click', openKeyModal);
+
+document.getElementById('key-save').addEventListener('click', () => {
+  const k = document.getElementById('key-input').value.trim();
+  if (!k.startsWith('gsk_')) {
+    document.getElementById('key-err').textContent = 'Groq keys start with gsk_';
+    return;
+  }
+  setKey(k);
+  closeKeyModal();
+});
+document.getElementById('key-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('key-save').click();
+});
+
+// ── INIT ──
+function init() {
+  renderSidebar();
+  updateToolbarTitle();
+  applyTransform();
+  render();
+
+  if (!getKey()) {
+    openKeyModal();
+    return;
+  }
+
+  // Auto-resume last session if it exists
+  const lastId = localStorage.getItem(LAST_SESSION_KEY);
+  const all = loadAllSessions();
+  if (lastId && all[lastId]) {
+    switchSession(lastId);
+  } else {
+    startInput.focus();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
